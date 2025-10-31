@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CertiWipe - Secure Data Sanitization</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <header class="main-header">
+        <nav class="container">
+            <a href="index.html" class="logo">
+                <img src="images/certiwipe-logo.png" alt="CertiWipe Logo">
+                <span>CertiWipe</span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#services">Services</a></li>
+                <li><a href="login.html">Tool</a></li>
+            </ul>
+            <a href="login.html" class="btn btn-primary">Login</a>
+        </nav>
+    </header>
+
+    <main class="hero">
+        <div class="container hero-content">
+            <h1>Securely Erase, Confidently Dispose.</h1>
+            <p>The ultimate solution for permanent data sanitization with verifiable proof.</p>
+            <a href="login.html" class="btn btn-secondary btn-large">Get Started</a>
+        </div>
+    </main>
+
+    <section id="about" class="container section about-section">
+        <h2 class="section-title">About CertiWipe</h2>
+        <p class="about-text">
+            In today's digital world, simply deleting files isn't enough. Sensitive data can be recovered from discarded hard drives, USBs, and other storage media, posing a significant security risk for individuals and businesses. CertiWipe provides a robust, user-friendly solution to this critical problem. Our mission is to empower you to dispose of your digital assets with absolute confidence.
+        </p>
+        <p class="about-text">
+            We offer a powerful sanitization tool that overwrites your data according to stringent international standards, making it forensically unrecoverable. Upon successful completion, we issue a unique, verifiable Certificate of Data Sanitization. This certificate serves as your immutable proof of compliance and due diligence, ensuring peace of mind and protecting you from potential data breaches.
+        </p>
+    </section>
+
+    <section id="services" class="container section">
+        <h2 class="section-title">How We Protect Your Data</h2>
+        <div class="card-container">
+            <div class="card">
+                <h3>Secure Sanitization</h3>
+                <p>Use our powerful tool to wipe drives according to international standards, making data recovery impossible.</p>
+            </div>
+            <div class="card">
+                <h3>Immutable Certificate</h3>
+                <p>Receive a cryptographic certificate as proof that your data has been permanently erased from the device.</p>
+            </div>
+            <div class="card">
+                <h3>Instant Verification</h3>
+                <p>Verify the authenticity of any sanitization certificate through our public portal, ensuring complete trust.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="plans" class="container section">
+        <h2 class="section-title">Our Plans</h2>
+        <div class="card-container">
+            <div class="card plan-card">
+                <h3>Personal</h3>
+                <p class="price">₹49<span>/per wipe</span></p>
+                <ul>
+                    <li>✓ Pay-as-you-go</li>
+                    <li>✓ For individual use</li>
+                    <li>✓ Secure wipe for one drive</li>
+                    <li>✓ Instant PDF certificate</li>
+                </ul>
+                <button data-modal-target="#personal-modal" class="btn btn-primary">View Details</button>
+            </div>
+            <div class="card plan-card featured">
+                <h3>Business</h3>
+                <p class="price">₹499<span>/drive wipe</span></p>
+                <ul>
+                    <li>✓ Volume-based pricing</li>
+                    <li>✓ Ideal for small businesses</li>
+                    <li>✓ Priority Support</li>
+                    <li>✓ Team Access</li>
+                </ul>
+                <button data-modal-target="#business-modal" class="btn btn-secondary">View Details</button>
+            </div>
+            <div class="card plan-card">
+                <h3>Enterprise</h3>
+                <p class="price">Custom Plan</p>
+                <ul>
+                    <li>✓ Unlimited Wipes</li>
+                    <li>✓ Custom Integrations</li>
+                    <li>✓ On-premise Deployment</li>
+                    <li>✓ Dedicated Support</li>
+                </ul>
+                <button data-modal-target="#enterprise-modal" class="btn btn-primary">Contact Sales</button>
+            </div>
+        </div>
+    </section>
+    
+    <section id="auth" class="container section">
+        <div class="auth-container">
+            <h2>Third Party Authentication</h2>
+            <p>Enter a Certificate ID to verify its authenticity.</p>
+            <div class="auth-form">
+                <input type="text" id="cert-id-input" placeholder="Paste Certificate ID here...">
+                <button id="verify-btn" class="btn btn-secondary">Verify</button>
+            </div>
+            <div id="verify-result"></div>
+        </div>
+    </section>
+
+    <footer id="contact" class="main-footer">
+        <div class="container footer-content">
+            <div class="footer-left">
+                <h3>Contact Information</h3>
+                <p><strong>Contact Person:</strong> Aryan Singh</p>
+                <p><strong>Contact Number:</strong> 7385751471</p>
+                <p class="copyright">&copy; 2025 CertiWipe. All rights reserved.</p>
+            </div>
+            <div class="footer-right">
+                <img src="images/certiwipe-logo.png" alt="CertiWipe Logo">
+                <h4>CertiWipe</h4>
+            </div>
+        </div>
+    </footer>
+
+    <div class="modal" id="personal-modal">
+        <div class="modal-header">
+            <div class="title">Personal Plan Details</div>
+            <button data-close-button class="close-button">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Perfect for one-time use when you need to securely dispose of a personal hard drive, USB, or computer.</p>
+            <ul>
+                <li><strong>Price:</strong> ₹49 per single drive wipe.</li>
+                <li><strong>Use Case:</strong> Selling an old laptop, giving away a USB drive, or recycling a computer.</li>
+                <li><strong>Includes:</strong> Full, secure data sanitization using industry standards and a downloadable PDF Certificate of Destruction for your records.</li>
+            </ul>
+            <a href="login.html" class="btn btn-secondary btn-full">Get Started</a>
+        </div>
+    </div>
+
+    <div class="modal" id="business-modal">
+        <div class="modal-header">
+            <div class="title">Business Plan Details</div>
+            <button data-close-button class="close-button">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>Designed for small to medium-sized businesses that regularly decommission hardware and require auditable proof of data destruction for compliance.</p>
+             <ul>
+                <li><strong>Price:</strong> ₹499 per drive, with discounts available for bulk wipes.</li>
+                <li><strong>Use Case:</strong> Regular IT hardware lifecycle management, office closures, or equipment upgrades.</li>
+                <li><strong>Includes:</strong> Everything in Personal, plus team access to a centralized dashboard, wipe history tracking, and priority email support.</li>
+            </ul>
+            <a href="login.html" class="btn btn-secondary btn-full">Choose Business</a>
+        </div>
+    </div>
+
+    <div class="modal" id="enterprise-modal">
+        <div class="modal-header">
+            <div class="title">Enterprise Inquiry</div>
+            <button data-close-button class="close-button">&times;</button>
+        </div>
+        <div class="modal-body">
+            <form id="enterprise-form">
+                <p>For large organizations with complex needs. We'll create a custom plan that fits your workflow.</p>
+                <div class="form-group">
+                    <label for="enterprise-name">Name of Enterprise</label>
+                    <input type="text" id="enterprise-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="drive-count">Approx. Number of Drives to be Wiped (Yearly)</label>
+                    <input type="number" id="drive-count" required>
+                </div>
+                <div class="form-group">
+                    <label for="drive-types">Types of Drives (e.g., SSD, HDD, NVMe)</label>
+                    <input type="text" id="drive-types" required>
+                </div>
+                <div class="form-group">
+                    <label for="contact-email">Contact Email</label>
+                    <input type="email" id="contact-email" required>
+                </div>
+                 <div class="form-group">
+                    <label for="contact-phone">Phone Number</label>
+                    <input type="tel" id="contact-phone" required>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-full">Submit Inquiry</button>
+            </form>
+            <div class="form-success" id="enterprise-success-message">
+                <h3>Thank You!</h3>
+                <p>CertiWipe will contact you soon.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div id="overlay"></div>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sanitization Tool - CertiWipe</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+</head>
+<body>
+
+    <header class="main-header">
+        <nav class="container">
+            <a href="index.html" class="logo">
+                <img src="images/certiwipe-logo.png" alt="CertiWipe Logo">
+                <span>CertiWipe</span>
+            </a>
+            <div class="nav-right">
+                <a href="history.html" class="nav-extra-link">History</a>
+                <a href="index.html" class="btn btn-primary">Logout</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="tool-dashboard container section">
+
+        <div id="step-1-selection" class="tool-step active">
+            <h1>Select the Drive you want to wipe from your device</h1>
+            <div class="card tool-interface">
+                <div class="drive-list">
+                    <label><input type="radio" name="drive" value="Samsung SSD 980 (C:) - 1TB"> Samsung SSD 980 (C:) - 1TB</label>
+                    <label><input type="radio" name="drive" value="Seagate HDD (D:) - 2TB"> Seagate HDD (D:) - 2TB</label>
+                    <label><input type="radio" name="drive" value="Kingston USB (E:) - 32GB"> Kingston USB (E:) - 32GB</label>
+                    <label><input type="radio" name="drive" value="WD My Passport (F:) - 4TB"> WD My Passport (F:) - 4TB</label>
+                    <label><input type="radio" name="drive" value="SanDisk SD Card (G:) - 64GB"> SanDisk SD Card (G:) - 64GB</label>
+                </div>
+                <button id="wipe-securely-btn" class="btn btn-secondary btn-full" disabled>Wipe Securely</button>
+            </div>
+        </div>
+
+        <div id="step-2-wiping" class="tool-step">
+            <h1>Sanitizing Drive... Do Not Unplug Device.</h1>
+            <div class="card tool-interface">
+                <p>Applying NIST 800-88 Purge standard to <strong id="drive-in-progress"></strong>...</p>
+                <div class="progress-bar-container"><div id="progress-bar" class="progress-bar"></div></div>
+                <pre id="log-output" class="log-output"></pre>
+            </div>
+        </div>
+
+        <div id="step-3-certificate" class="tool-step">
+            <h1>Sanitization Complete & Verified</h1>
+            <div class="card tool-interface certificate">
+                <h2>Certificate of Data Sanitization</h2>
+                <div class="cert-details">
+                    <p><strong>Device:</strong> <span id="cert-device"></span></p>
+                    <p><strong>Timestamp:</strong> <span id="cert-timestamp"></span></p>
+                    <p><strong>Certificate ID:</strong></p>
+                    <code id="cert-id"></code>
+                </div>
+                <button id="download-cert-btn" class="btn btn-secondary btn-full">Download Certificate (PDF)</button>
+            </div>
+        </div>
+    </main>
+
+    <div class="modal modal-sm" id="confirmation-modal">
+        <div class="modal-header">
+            <div class="title">Warning</div>
+            <button data-close-button class="close-button">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p>The selected drive will be wiped off completely. This action cannot be undone.</p>
+            <p><strong>Do you want to continue?</strong></p>
+            <div class="modal-actions">
+                <button id="confirm-no-btn" class="btn btn-primary">No</button>
+                <button id="confirm-yes-btn" class="btn btn-danger">Yes, Wipe it</button>
+            </div>
+        </div>
+    </div>
+    <div id="overlay"></div>
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const { jsPDF } = window.jspdf;
+
+            // --- Element Selections ---
+            const steps = document.querySelectorAll('.tool-step');
+            const wipeSecurelyBtn = document.getElementById('wipe-securely-btn');
+            const driveRadios = document.querySelectorAll('input[name="drive"]');
+            
+            // Confirmation Modal Elements
+            const confirmationModal = document.getElementById('confirmation-modal');
+            const overlay = document.getElementById('overlay');
+            const closeModalBtns = document.querySelectorAll('[data-close-button], #confirm-no-btn');
+            const confirmYesBtn = document.getElementById('confirm-yes-btn');
+
+            // Wiping Step Elements
+            const driveInProgressText = document.getElementById('drive-in-progress');
+            const progressBar = document.getElementById('progress-bar');
+            const logOutput = document.getElementById('log-output');
+
+            // Certificate Step Elements
+            const certDevice = document.getElementById('cert-device');
+            const certTimestamp = document.getElementById('cert-timestamp');
+            const certId = document.getElementById('cert-id');
+            const downloadCertBtn = document.getElementById('download-cert-btn');
+
+            let selectedDrive = null;
+            let currentRecord = {};
+
+            // --- Step Navigation ---
+            function showStep(stepNumber) {
+                steps.forEach(step => step.classList.remove('active'));
+                const activeStep = document.getElementById(`step-${stepNumber}-` + (stepNumber === 1 ? 'selection' : stepNumber === 2 ? 'wiping' : 'certificate'));
+                if(activeStep) activeStep.classList.add('active');
+            }
+
+            // --- Modal Logic ---
+            function openModal(modal) {
+                if (modal == null) return;
+                modal.classList.add('active');
+                overlay.classList.add('active');
+            }
+
+            function closeModal(modal) {
+                if (modal == null) return;
+                modal.classList.remove('active');
+                overlay.classList.remove('active');
+            }
+
+            // --- Event Listeners ---
+            driveRadios.forEach(radio => {
+                radio.addEventListener('change', (e) => {
+                    wipeSecurelyBtn.disabled = false;
+                    selectedDrive = e.target.value;
+                });
+            });
+
+            wipeSecurelyBtn.addEventListener('click', () => {
+                if (selectedDrive) {
+                    openModal(confirmationModal);
+                }
+            });
+
+            closeModalBtns.forEach(button => {
+                button.addEventListener('click', () => closeModal(confirmationModal));
+            });
+            
+            overlay.addEventListener('click', () => closeModal(confirmationModal));
+
+            confirmYesBtn.addEventListener('click', () => {
+                closeModal(confirmationModal);
+                showStep(2);
+                startWipingProcess();
+            });
+
+            downloadCertBtn.addEventListener('click', generatePDF);
+
+            // --- Core Logic ---
+            function startWipingProcess() {
+                driveInProgressText.textContent = selectedDrive;
+                logOutput.textContent = '';
+                progressBar.style.width = '0%';
+                
+                const logMessages = [
+                    'Initializing wipe sequence...',
+                    `Target locked: ${selectedDrive}`,
+                    'Applying NIST 800-88 Purge standard...',
+                    'Pass 1/3: Overwriting sectors with zeroes... 33%',
+                    'Pass 2/3: Overwriting sectors with ones... 66%',
+                    'Pass 3/3: Overwriting sectors with random data... 100%',
+                    'Verifying all sectors have been overwritten...',
+                    'Verification successful. Data is unrecoverable.',
+                    'Sanitization complete. Generating certificate...'
+                ];
+
+                let messageIndex = 0;
+                const interval = setInterval(() => {
+                    if (messageIndex < logMessages.length) {
+                        logOutput.textContent += `[${new Date().toLocaleTimeString()}] ${logMessages[messageIndex]}\n`;
+                        logOutput.scrollTop = logOutput.scrollHeight;
+                        progressBar.style.width = `${((messageIndex + 1) / logMessages.length) * 100}%`;
+                        messageIndex++;
+                    } else {
+                        clearInterval(interval);
+                        setTimeout(generateCertificateData, 1000);
+                    }
+                }, 800);
+            }
+
+            function generateCertificateData() {
+                showStep(3);
+
+                const newCertId = 'CW-V2-' + [...Array(20)].map(() => Math.floor(Math.random() * 16).toString(16)).join('').toUpperCase();
+                const newTimestamp = new Date().toLocaleString('en-IN', { dateStyle: 'long', timeStyle: 'full' });
+                
+                currentRecord = {
+                    id: newCertId,
+                    drive: selectedDrive,
+                    timestamp: newTimestamp,
+                    method: 'NIST 800-88 Purge (3-Pass)',
+                    verification: 'Successful'
+                };
+
+                certDevice.textContent = currentRecord.drive;
+                certTimestamp.textContent = currentRecord.timestamp;
+                certId.textContent = currentRecord.id;
+
+                saveWipeToLedger(currentRecord);
+            }
+
+            function saveWipeToLedger(record) {
+                let ledger = JSON.parse(localStorage.getItem('certiWipeLedger')) || [];
+                ledger.push(record);
+                localStorage.setItem('certiWipeLedger', JSON.stringify(ledger));
+            }
+
+            function generatePDF() {
+                const doc = new jsPDF();
+                
+                // --- PDF Content ---
+                doc.setFont('helvetica', 'bold');
+                doc.setFontSize(24);
+                doc.setTextColor('#0B1120');
+                
+                // CertiWipe Logo (as SVG path)
+                const logoPath = 'M12 2C6.48 2 2 6.48 2 12C2 17.52 6.48 22 12 22C17.52 22 22 17.52 22 12C22 6.48 17.52 2 12 2ZM10 17L5 12L6.41 10.59L10 14.17L17.59 6.58L19 8L10 17Z';
+                doc.setFillColor('#3B82F6');
+                doc.path(logoPath).fill();
+                doc.text("CertiWipe", 25, 22);
+
+                doc.setFontSize(22);
+                doc.setTextColor('#0B1120');
+                doc.text("Certificate of Data Sanitization", 105, 45, { align: 'center' });
+
+                doc.setFontSize(11);
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor('#333333');
+                doc.text("This document certifies that the storage media detailed below has been securely and irrevocably sanitized.", 105, 55, { align: 'center' });
+
+                doc.setLineWidth(0.5);
+                doc.line(20, 65, 190, 65);
+
+                // Sanitization Details
+                let yPosition = 80;
+                const addDetail = (label, value) => {
+                    doc.setFont('helvetica', 'bold');
+                    doc.text(label, 25, yPosition);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text(value, 80, yPosition);
+                    yPosition += 12;
+                };
+
+                addDetail("Device Sanitized:", currentRecord.drive);
+                addDetail("Sanitization Date:", currentRecord.timestamp);
+                addDetail("Wipe Method:", currentRecord.method);
+                addDetail("Verification Status:", currentRecord.verification);
+                addDetail("Data Recovery Accuracy:", "Considered 0% (Unrecoverable)");
+
+                yPosition += 8;
+                doc.setFont('helvetica', 'bold');
+                doc.text("Certificate ID:", 25, yPosition);
+                yPosition += 8;
+                doc.setFont('courier', 'bold');
+                doc.setTextColor('#000');
+                doc.rect(23, yPosition - 5, 164, 10, 'S');
+                doc.text(currentRecord.id, 25, yPosition);
+                
+                // Seal of Authenticity
+                const sealX = 160;
+                const sealY = 180;
+                doc.setLineWidth(1);
+                doc.setTextColor("#3B82F6");
+                doc.setFillColor("#3B82F6");
+                doc.circle(sealX, sealY, 20, 'S'); // Outer circle
+                doc.circle(sealX, sealY, 18, 'S'); // Inner circle
+                doc.setFont("helvetica", "bold");
+                doc.text("VERIFIED", sealX, sealY - 2, { align: 'center' });
+                doc.text("CERTIWIPE", sealX, sealY + 4, { align: 'center' });
+                
+                doc.setFont('helvetica', 'normal');
+                doc.setTextColor("#999999");
+                doc.setFontSize(9);
+                doc.text("Generated by CertiWipe Secure Sanitization Tool", 105, 280, { align: 'center' });
+
+                doc.save(`CertiWipe-Certificate-${currentRecord.id}.pdf`);
+            }
+            
+            // Initialize view
+            showStep(1);
+        });
+    </script>
+</body>
+</html>

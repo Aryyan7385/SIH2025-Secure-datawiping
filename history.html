@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wipe History - CertiWipe</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <header class="main-header">
+        <nav class="container">
+            <a href="index.html" class="logo">CertiWipe</a>
+            <div class="nav-right">
+                <a href="tool.html" class="nav-extra-link">Back to Tool</a>
+                <a href="index.html" class="btn btn-primary">Logout</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container section">
+        <h1 class="section-title">Your Wipe History</h1>
+        <div id="history-container" class="history-container">
+            </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const historyContainer = document.getElementById('history-container');
+            const ledger = JSON.parse(localStorage.getItem('certiWipeLedger')) || [];
+
+            if (ledger.length === 0) {
+                historyContainer.innerHTML = '<p class="no-history">You have no past sanitization records.</p>';
+                return;
+            }
+
+            // Display in reverse chronological order
+            ledger.reverse().forEach(record => {
+                const item = document.createElement('div');
+                item.className = 'history-item';
+                item.innerHTML = `
+                    <div class="history-details">
+                        <p class="history-drive">${record.drive}</p>
+                        <p class="history-date">Wiped On: ${record.timestamp}</p>
+                    </div>
+                    <div class="history-id">
+                        <span>Certificate ID</span>
+                        <code>${record.id}</code>
+                    </div>
+                `;
+                historyContainer.appendChild(item);
+            });
+        });
+    </script>
+</body>
+</html>
